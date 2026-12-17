@@ -1,4 +1,11 @@
-import type { WarrantyItem } from "./warranty"
+import { TODAY, type WarrantyItem } from "./warranty"
+
+function offsetDate(monthsDelta: number, daysDelta = 0): string {
+  const d = new Date(TODAY)
+  d.setUTCMonth(d.getUTCMonth() + monthsDelta)
+  d.setUTCDate(d.getUTCDate() + daysDelta)
+  return d.toISOString().slice(0, 10)
+}
 
 export const SEED: WarrantyItem[] = [
   {
@@ -7,7 +14,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Apple",
     category: "Electronics",
     serial: "C02XL0ACJGH7",
-    purchaseDate: "2025-11-02",
+    purchaseDate: offsetDate(-12, 53),
     warrantyMonths: 12,
     price: 2499,
     receipt: true,
@@ -19,7 +26,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Bosch",
     category: "Appliance",
     serial: "SMV6ZCX01G-2024",
-    purchaseDate: "2024-03-18",
+    purchaseDate: offsetDate(-24, -176),
     warrantyMonths: 24,
     price: 749,
     receipt: true,
@@ -31,7 +38,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Sony",
     category: "Electronics",
     serial: "SN-XM5-889201",
-    purchaseDate: "2026-06-27",
+    purchaseDate: offsetDate(-12, 290),
     warrantyMonths: 12,
     price: 379,
     receipt: false,
@@ -43,7 +50,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Dyson",
     category: "Appliance",
     serial: "DY-V15-4471902",
-    purchaseDate: "2024-09-30",
+    purchaseDate: offsetDate(-24, 20),
     warrantyMonths: 24,
     price: 599,
     receipt: true,
@@ -55,7 +62,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Garmin",
     category: "Wearable",
     serial: "GRM-F7-0025518",
-    purchaseDate: "2024-10-12",
+    purchaseDate: offsetDate(-24, 32),
     warrantyMonths: 24,
     price: 599,
     receipt: true,
@@ -67,7 +74,7 @@ export const SEED: WarrantyItem[] = [
     brand: "Herman Miller",
     category: "Furniture",
     serial: "HM-AER-2021-77",
-    purchaseDate: "2021-04-04",
+    purchaseDate: offsetDate(-65, 0),
     warrantyMonths: 144,
     price: 1395,
     receipt: true,

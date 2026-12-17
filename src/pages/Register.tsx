@@ -158,7 +158,7 @@ export default function RegisterPage({
             onPointerEnter={onPrepare}
             onFocus={onPrepare}
             disabled={!ready}
-            className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] px-3 py-1.5 bg-signal text-white hover:bg-ink hover:text-paper transition-colors whitespace-nowrap disabled:opacity-40 disabled:hover:bg-signal disabled:hover:text-white"
+            className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] px-3 py-1.5 bg-accent text-on-accent hover:bg-accent-hover transition-colors whitespace-nowrap disabled:opacity-40 disabled:hover:bg-accent"
           >
             + <span className="hidden sm:inline">{t("controls.register")}</span>
             <span className="sm:hidden">{t("controls.add")}</span>

@@ -65,7 +65,7 @@ export default function StateDemo({ onReload }: { onReload: () => void }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-56 border border-ink bg-paper p-1 text-left shadow-[3px_3px_0_0_currentColor]"
+          className="absolute right-0 top-full z-50 mt-2 w-56 border border-ink bg-paper p-1 text-left shadow-[0_10px_24px_-6px_var(--contact),0_2px_6px_var(--contact-soft)]"
         >
           {OPTIONS.map((o) => (
             <button

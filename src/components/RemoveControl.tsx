@@ -87,7 +87,7 @@ export default function RemoveControl({
           type="button"
           disabled={!armed}
           onClick={confirm}
-          className="bg-signal px-1.5 py-0.5 text-white transition-[opacity,background-color,color] hover:bg-ink hover:text-paper disabled:opacity-45"
+          className="bg-signal px-1.5 py-0.5 text-on-signal transition-[opacity,background-color,color] hover:bg-ink hover:text-paper disabled:opacity-45"
         >
           {t("receipt.confirmRemove")}
         </button>

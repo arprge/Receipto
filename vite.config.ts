@@ -1,12 +1,12 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
-import preact from '@preact/preset-vite'
-import tailwindcss from '@tailwindcss/vite'
-import fs from 'node:fs'
-import path from 'node:path'
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
+import preact from "@preact/preset-vite"
+import tailwindcss from "@tailwindcss/vite"
+import fs from "node:fs"
+import path from "node:path"
 
 const isolationHeaders = {
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Embedder-Policy': 'require-corp',
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
 }
 
 const siteConfiguration = loadSiteConfiguration()
@@ -14,12 +14,14 @@ const siteConfiguration = loadSiteConfiguration()
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
-  const emitSourcemaps = mode === 'development'
+  const emitSourcemaps = mode === "development"
 
   return {
-    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    base: process.env.FIGMA_PUBLIC_URL
+      ? `${process.env.FIGMA_PUBLIC_URL}/`
+      : "/",
     build: {
-      sourcemap: emitSourcemaps ? 'inline' : false,
+      sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
     },
     plugins: [
@@ -27,39 +29,44 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
       figmaErrorOverlayReplay(),
-      figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
+      figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
     ],
     // The receipt reader worker code-splits onnxruntime per backend.
-    worker: { format: 'es' },
+    worker: { format: "es" },
     // onnxruntime-web resolves its .wasm next to its own module; keep it raw.
-    optimizeDeps: { exclude: ['onnxruntime-web'] },
+    optimizeDeps: { exclude: ["onnxruntime-web"] },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
     server: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
+      port: parseInt(process.env.PORT || "8443"),
       strictPort: true,
       headers: isolationHeaders,
-      watch: { ignored: ['**/.figma/**'] },
+      watch: { ignored: ["**/.figma/**"] },
     },
     preview: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
+      port: parseInt(process.env.PORT || "8443"),
       headers: isolationHeaders,
     },
   }
 })
 
 function loadSiteConfiguration(): FigmaSiteConfiguration {
-  const siteConfigurationPath = path.resolve(__dirname, './.figma/make/site.json')
+  const siteConfigurationPath = path.resolve(
+    import.meta.dirname,
+    "./.figma/make/site.json",
+  )
   if (!fs.existsSync(siteConfigurationPath)) {
     return {}
   }
 
-  return JSON.parse(fs.readFileSync(siteConfigurationPath, 'utf-8')) as FigmaSiteConfiguration
+  return JSON.parse(
+    fs.readFileSync(siteConfigurationPath, "utf-8"),
+  ) as FigmaSiteConfiguration
 }
 
 type FigmaSiteConfiguration = {
@@ -92,34 +99,45 @@ type FigmaSiteConfiguration = {
 /** Applies /.figma/make/site.json to the generated document shell. */
 function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   function sanitizeHtmlValue(value: string | undefined): string {
-    return value?.replace(/[^a-zA-Z0-9_-]/g, '') || ''
+    return value?.replace(/[^a-zA-Z0-9_-]/g, "") || ""
   }
   function escapeHtmlText(value: string): string {
-    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    return value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
   }
-  function replaceHtmlCommentSlot(html: string, slotName: string, content: string): string {
+  function replaceHtmlCommentSlot(
+    html: string,
+    slotName: string,
+    content: string,
+  ): string {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
   const title = config.title ?? "Figma Make App"
-  const description = config.description ?? ''
-  const favicon = config.icons?.icon ?? ''
-  const socialImage = config.openGraph?.image ?? ''
-  const language = sanitizeHtmlValue(config.language) || 'en'
-  const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
-  const headStart = config.customScripts?.headStart ?? ''
-  const headEnd = config.customScripts?.headEnd ?? ''
-  const bodyStart = config.customScripts?.bodyStart ?? ''
-  const bodyEnd = config.customScripts?.bodyEnd ?? ''
-  const robotsTxt = config.robots?.index === false ? 'User-agent: *\nDisallow: /\n' : ''
+  const description = config.description ?? ""
+  const favicon = config.icons?.icon ?? ""
+  const socialImage = config.openGraph?.image ?? ""
+  const language = sanitizeHtmlValue(config.language) || "en"
+  const googleAnalyticsId = sanitizeHtmlValue(
+    config.analytics?.googleAnalyticsId,
+  )
+  const headStart = config.customScripts?.headStart ?? ""
+  const headEnd = config.customScripts?.headEnd ?? ""
+  const bodyStart = config.customScripts?.bodyStart ?? ""
+  const bodyEnd = config.customScripts?.bodyEnd ?? ""
+  const robotsTxt =
+    config.robots?.index === false ? "User-agent: *\nDisallow: /\n" : ""
 
   return {
-    name: 'figma-site-configuration',
+    name: "figma-site-configuration",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!robotsTxt || req.url?.split('?')[0] !== '/robots.txt') return next()
+        if (!robotsTxt || req.url?.split("?")[0] !== "/robots.txt")
+          return next()
 
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.setHeader("Content-Type", "text/plain; charset=utf-8")
         res.end(robotsTxt)
       })
     },
@@ -127,65 +145,101 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
       if (!robotsTxt) return
 
       this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
+        type: "asset",
+        fileName: "robots.txt",
         source: robotsTxt,
       })
     },
     transformIndexHtml: {
-      order: 'pre',
+      order: "pre",
       handler(html) {
         let result = html
-        result = replaceHtmlCommentSlot(result, 'figma:lang', language)
-        result = replaceHtmlCommentSlot(result, 'figma:title', escapeHtmlText(title))
-        result = replaceHtmlCommentSlot(result, 'figma:head-start', headStart)
-        result = replaceHtmlCommentSlot(result, 'figma:head-end', headEnd)
-        result = replaceHtmlCommentSlot(result, 'figma:body-start', bodyStart)
-        result = replaceHtmlCommentSlot(result, 'figma:body-end', bodyEnd)
+        result = replaceHtmlCommentSlot(result, "figma:lang", language)
+        result = replaceHtmlCommentSlot(
+          result,
+          "figma:title",
+          escapeHtmlText(title),
+        )
+        result = replaceHtmlCommentSlot(result, "figma:head-start", headStart)
+        result = replaceHtmlCommentSlot(result, "figma:head-end", headEnd)
+        result = replaceHtmlCommentSlot(result, "figma:body-start", bodyStart)
+        result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd)
 
         const tags: HtmlTagDescriptor[] = []
         if (description) {
-          tags.push({ tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { name: "description", content: description },
+            injectTo: "head",
+          })
         }
         if (config.robots?.index === false) {
-          tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { name: "robots", content: "noindex, nofollow" },
+            injectTo: "head",
+          })
         }
         if (favicon) {
-          tags.push({ tag: 'link', attrs: { rel: 'icon', href: favicon }, injectTo: 'head' })
+          tags.push({
+            tag: "link",
+            attrs: { rel: "icon", href: favicon },
+            injectTo: "head",
+          })
         }
         if (title) {
-          tags.push({ tag: 'meta', attrs: { property: 'og:title', content: title }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { property: "og:title", content: title },
+            injectTo: "head",
+          })
         }
         if (description) {
-          tags.push({ tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' })
+          tags.push({
+            tag: "meta",
+            attrs: { property: "og:description", content: description },
+            injectTo: "head",
+          })
         }
         if (socialImage) {
           tags.push(
-            { tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
+            {
+              tag: "meta",
+              attrs: { property: "og:image", content: socialImage },
+              injectTo: "head",
+            },
+            {
+              tag: "meta",
+              attrs: { name: "twitter:card", content: "summary_large_image" },
+              injectTo: "head",
+            },
+            {
+              tag: "meta",
+              attrs: { name: "twitter:image", content: socialImage },
+              injectTo: "head",
+            },
           )
         }
 
         if (googleAnalyticsId) {
           tags.push(
             {
-              tag: 'script',
+              tag: "script",
               attrs: {
                 async: true,
                 src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`,
               },
-              injectTo: 'head',
+              injectTo: "head",
             },
             {
-              tag: 'script',
+              tag: "script",
               children: `
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', ${JSON.stringify(googleAnalyticsId)});
 `,
-              injectTo: 'head',
+              injectTo: "head",
             },
           )
         }
@@ -193,7 +247,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         if (config.accessibility?.addBypassLinks) {
           tags.push(
             {
-              tag: 'style',
+              tag: "style",
               children: `
   .figma-bypass-link {
     position: fixed;
@@ -212,13 +266,13 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     transform: translateY(0);
   }
 `,
-              injectTo: 'head',
+              injectTo: "head",
             },
             {
-              tag: 'a',
-              attrs: { class: 'figma-bypass-link', href: '#root' },
-              children: 'Skip to content',
-              injectTo: 'body-prepend',
+              tag: "a",
+              attrs: { class: "figma-bypass-link", href: "#root" },
+              children: "Skip to content",
+              injectTo: "body-prepend",
             },
           )
         }
@@ -247,26 +301,28 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
  */
 function figmaErrorOverlayReplay(): Plugin {
   return {
-    name: 'figma-error-overlay-replay',
-    apply: 'serve',
+    name: "figma-error-overlay-replay",
+    apply: "serve",
     configureServer(server) {
       let lastError: object | null = null
 
-      const origSend = server.ws.send.bind(server.ws) as (...args: any[]) => void
-      server.ws.send = ((...args: any[]) => {
+      const origSend = server.ws.send.bind(server.ws) as (
+        ...args: any[]
+      ) => void
+      server.ws.send = (((...args: any[]) => {
         const payload = args[0]
-        if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        if (payload && typeof payload === "object" && !Array.isArray(payload)) {
           const type = (payload as { type?: string }).type
-          if (type === 'error') {
-            lastError = payload as object
-          } else if (type === 'update' || type === 'full-reload') {
+          if (type === "error") {
+            lastError = (payload as object)
+          } else if (type === "update" || type === "full-reload") {
             lastError = null
           }
         }
         return origSend(...args)
-      }) as typeof server.ws.send
+      }) as typeof server.ws.send)
 
-      server.ws.on('connection', (socket) => {
+      server.ws.on("connection", (socket) => {
         if (lastError !== null) {
           socket.send(JSON.stringify(lastError))
         }
@@ -286,11 +342,15 @@ function figmaErrorOverlayReplay(): Plugin {
  * builds (`vite build`) skip it entirely so the route doesn't leak
  * into shipped bundles.
  */
-function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin {
-  const storiesGlob = Array.isArray(options.storiesGlob) ? options.storiesGlob : [options.storiesGlob]
-  const ROUTE = '/.figma/make/kit.html'
-  const VIRTUAL_ID = 'virtual:figma-stories'
-  const RESOLVED_ID = '\0' + VIRTUAL_ID
+function figmaMakeKitPlugin(options: {
+  storiesGlob: string | string[]
+}): Plugin {
+  const storiesGlob = Array.isArray(options.storiesGlob)
+    ? options.storiesGlob
+    : [options.storiesGlob]
+  const ROUTE = "/.figma/make/kit.html"
+  const VIRTUAL_ID = "virtual:figma-stories"
+  const RESOLVED_ID = "\0" + VIRTUAL_ID
   const STORIES_MODULE = `export const stories = import.meta.glob(${JSON.stringify(storiesGlob)})`
   const HTML_BOOTSTRAP = `<!doctype html>
 <html lang="en">
@@ -309,8 +369,8 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
 </html>`
 
   return {
-    name: 'figma-make-kit',
-    apply: 'serve',
+    name: "figma-make-kit",
+    apply: "serve",
     resolveId(id) {
       if (id === VIRTUAL_ID) return RESOLVED_ID
       return null
@@ -321,11 +381,11 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const url = req.url || ''
-        if (url.split('?')[0] !== ROUTE) return next()
+        const url = req.url || ""
+        if (url.split("?")[0] !== ROUTE) return next()
 
         try {
-          res.setHeader('Content-Type', 'text/html')
+          res.setHeader("Content-Type", "text/html")
           res.end(await server.transformIndexHtml(url, HTML_BOOTSTRAP))
         } catch (err) {
           next(err as Error)

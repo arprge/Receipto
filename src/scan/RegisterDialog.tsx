@@ -291,7 +291,7 @@ export default function RegisterDialog({
                     type="button"
                     onClick={retake}
                     disabled={saving}
-                    className="tap shrink-0 border-b border-ink pb-0.5 text-ink hover:text-signal hover:border-signal disabled:opacity-40"
+                    className="tap shrink-0 border-b border-ink pb-0.5 text-ink hover:text-accent hover:border-accent disabled:opacity-40"
                   >
                     {t("scan.retake")}
                   </button>
@@ -402,7 +402,7 @@ export default function RegisterDialog({
                 autoFocus
                 disabled={saving}
                 aria-busy={saving}
-                className="min-w-[9.5rem] bg-signal px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-white transition-colors hover:bg-ink hover:text-paper disabled:bg-ink disabled:text-paper"
+                className="min-w-[9.5rem] bg-accent px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-on-accent transition-colors hover:bg-accent-hover disabled:bg-ink disabled:text-paper"
               >
                 {saving ? (
                   <span className="skeleton-pulse">{t("scan.printing")}</span>
@@ -417,7 +417,7 @@ export default function RegisterDialog({
         )}
 
         {dragging && (
-          <div className="pointer-events-none absolute inset-2 flex items-center justify-center border-2 border-dashed border-signal bg-paper/90 font-mono text-[11px] uppercase tracking-[0.2em] text-signal">
+          <div className="pointer-events-none absolute inset-2 flex items-center justify-center border-2 border-dashed border-accent bg-paper/90 font-mono text-[11px] uppercase tracking-[0.2em] text-accent">
             {t("scan.drop")}
           </div>
         )}
@@ -511,7 +511,7 @@ function Tile({
       className="group flex aspect-[4/3.4] flex-col justify-between border border-line bg-receipt p-4 text-left soft-key transition-colors hover:border-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:aspect-[4/3]"
     >
       <div className="flex items-start justify-between">
-        <span className="text-ink transition-colors group-hover:text-signal">{icon}</span>
+        <span className="text-ink transition-colors group-hover:text-accent">{icon}</span>
         <span className="font-mono text-[9px] tracking-[0.2em] text-muted">{index}</span>
       </div>
       <span>
@@ -575,8 +575,8 @@ function QuadLayer({ quads, faint }: { quads: Quad[]; faint?: boolean }) {
           className={faint ? "" : "quad-in"}
           style={faint ? undefined : { animationDelay: `${Math.min(i * 14, 420)}ms` }}
           fillOpacity={faint ? 0.08 : 0.14}
-          fill="var(--color-signal)"
-          stroke="var(--color-signal)"
+          fill="var(--color-accent)"
+          stroke="var(--color-accent)"
           strokeWidth={faint ? 0.75 : 1.25}
           vectorEffect="non-scaling-stroke"
         />
@@ -723,7 +723,7 @@ function CameraView({
             {state === "blocked" ? t("scan.cam.blockedHint") : t("scan.cam.unavailableHint")}
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={onSystemCamera} className="bg-signal px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-white hover:bg-white hover:text-black focus-visible:outline-white">
+            <button type="button" onClick={onSystemCamera} className="bg-accent px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-on-accent hover:bg-white hover:text-black focus-visible:outline-white">
               {t("scan.cam.cameraApp")}
             </button>
             <button type="button" onClick={onUpload} className="border border-white/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-white hover:border-white focus-visible:outline-white">
@@ -742,7 +742,7 @@ function CameraView({
           aria-label={t("scan.cam.shutter")}
           className="group mx-auto grid h-[68px] w-[68px] place-items-center rounded-full border-[3px] border-white/90 disabled:opacity-40"
         >
-          <span className="h-[52px] w-[52px] rounded-full bg-white transition-transform group-active:scale-90 group-hover:bg-signal" />
+          <span className="h-[52px] w-[52px] rounded-full bg-white transition-transform group-active:scale-90 group-hover:bg-accent" />
         </button>
         {torch !== null ? (
           <button type="button" onClick={toggleTorch} aria-pressed={torch} className={`${bar} justify-self-end ${torch ? "text-warn" : ""}`}>

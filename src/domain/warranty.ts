@@ -17,8 +17,11 @@ export type WarrantyItem = {
 
 export type Status = "expired" | "soon" | "active"
 
-/** Fixed "now" so the register renders deterministically. */
-export const TODAY = new Date("2026-09-10")
+const now = new Date()
+/** Current calendar date at UTC midnight to match ISO purchaseDate parsing. */
+export const TODAY = new Date(
+  Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+)
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 

@@ -41,7 +41,7 @@ export default function Header({
                     onFocus={p === "archive" ? onPrepareArchive : undefined}
                     aria-current={page === p ? "page" : undefined}
                     className={`tap border-b pb-0.5 transition-colors ${page === p
-                        ? "border-ink text-ink"
+                        ? "border-accent text-ink"
                         : "border-transparent text-muted hover:text-ink"
                       }`}
                   >
