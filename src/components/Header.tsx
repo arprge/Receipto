@@ -31,10 +31,10 @@ export default function Header({
             <h1 className="font-display text-[19px] font-extrabold leading-none tracking-tight sm:text-[22px]">
               WARRANTY KEEPER
             </h1>
-            <nav className="mt-1.5 flex items-center gap-2 font-mono text-[8px] uppercase leading-none tracking-[0.22em] sm:text-[10px] sm:tracking-[0.2em]">
+            <nav className="mt-1.5 flex items-center gap-2 font-mono text-[10px] uppercase leading-none tracking-[0.18em] sm:text-[11px] sm:tracking-[0.18em]">
               {(["register", "archive"] as Page[]).map((p, i) => (
                 <span key={p} className="flex items-center gap-2">
-                  {i > 0 && <span className="text-muted opacity-50">·</span>}
+                  {i > 0 && <span className="text-muted opacity-60">·</span>}
                   <button
                     onClick={() => setPage(p)}
                     onPointerEnter={p === "archive" ? onPrepareArchive : undefined}
@@ -54,7 +54,7 @@ export default function Header({
         </div>
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
           <StateDemo onReload={onReload} /> {/* DEMO */}
-          <div className="shrink-0 text-right font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-muted sm:text-[10px] sm:tracking-[0.18em]">
+          <div className="shrink-0 text-right font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted sm:text-[11px] sm:tracking-[0.16em]">
             <div className="flex items-center justify-end gap-3 text-muted sm:gap-4">
               <ThemeSwitcher />
               <LanguageSwitcher />

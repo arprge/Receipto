@@ -16,11 +16,11 @@ export default function RiskFlag({ risk }: { risk: WarrantyRisk }) {
       <div className="flex items-start gap-2">
         <span className={`mt-0.5 h-2 w-2 shrink-0 ${tone}`} aria-hidden />
         <div className="min-w-0">
-          <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
             {t(`risk.${risk.level}.label`)}
           </div>
           <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-200 group-hover:max-h-16 group-hover:opacity-100 group-focus-within:max-h-16 group-focus-within:opacity-100">
-            <p className="mt-0.5 font-mono text-[10px] leading-snug text-muted">
+            <p className="mt-0.5 font-mono text-[11px] leading-snug text-muted">
               {t(`risk.${risk.level}.rec`)}
             </p>
           </div>

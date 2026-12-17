@@ -423,7 +423,7 @@ export default function ArchivePage({
                     <span
                       className={`tabular-nums ${ready && f === "missing" && counts.missing > 0
                         ? "text-signal"
-                        : "opacity-60"
+                        : "opacity-80"
                         }`}
                     >
                       {ready ? counts[f] : "–"}

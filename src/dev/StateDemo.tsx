@@ -131,7 +131,7 @@ export default function StateDemo({ onReload }: { onReload: () => void }) {
                 {mode === o.mode ? "▸ " : ""}
                 {o.label}
               </span>
-              <span className="whitespace-nowrap text-[8px] normal-case tracking-normal opacity-60">
+              <span className="whitespace-nowrap text-[9px] normal-case tracking-normal opacity-75">
                 {o.hint}
               </span>
             </button>
@@ -171,7 +171,7 @@ export default function StateDemo({ onReload }: { onReload: () => void }) {
                 {item.checked ? "✓ " : "· "}
                 {item.label}
               </span>
-              <span className="whitespace-nowrap text-[8px] normal-case tracking-normal opacity-60">
+              <span className="whitespace-nowrap text-[9px] normal-case tracking-normal opacity-75">
                 {item.hint}
               </span>
             </button>

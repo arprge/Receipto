@@ -111,12 +111,12 @@ export default function RegisterPage({
                     : "bg-receipt text-muted soft-key hover:text-ink"
                 }`}
               >
-                <span className="whitespace-nowrap text-[9px] tracking-[0.04em] sm:text-[11px] sm:tracking-[0.14em]">
+                <span className="whitespace-nowrap text-[10px] tracking-[0.04em] sm:text-[11px] sm:tracking-[0.14em]">
                   {t(`filter.${f}`)}
                 </span>
                 <span
                   className={`text-[10px] tabular-nums ${
-                    active ? "opacity-60" : "opacity-45"
+                    active ? "opacity-85" : "opacity-75"
                   }`}
                 >
                   {ready ? counts[f] : "–"}

@@ -145,14 +145,14 @@ export default function App() {
 
   const meta =
     load.status === "loading"
-      ? { key: "loading", text: t("meta.loading"), tone: "opacity-55 skeleton-pulse" }
+      ? { key: "loading", text: t("meta.loading"), tone: "opacity-80 skeleton-pulse" }
       : load.status === "error"
         ? { key: "error", text: t("meta.error"), tone: "text-signal" }
         : activity
           ? activity
           : printed
             ? { key: `printed-${printed.id}`, text: t("meta.filed", { count: items.length }), tone: "text-ok" }
-            : { key: "ready", text: t("meta.onFile", { count: items.length }), tone: "opacity-55" }
+            : { key: "ready", text: t("meta.onFile", { count: items.length }), tone: "opacity-85" }
 
   return (
     <div className="min-h-full font-body text-ink">

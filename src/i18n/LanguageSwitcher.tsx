@@ -7,14 +7,14 @@ export default function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t("lang.label")}
-      className="group/lang flex items-center gap-1.5 font-mono text-[8px] uppercase leading-none tracking-[0.18em] sm:text-[10px] sm:tracking-[0.16em]"
+      className="group/lang flex items-center gap-1.5 font-mono text-[10px] uppercase leading-none tracking-[0.16em] sm:text-[11px] sm:tracking-[0.16em]"
     >
       {LANGS.map((l, i) => {
         const active = l.code === lang
         return (
           <span key={l.code} className="flex items-center gap-1.5">
             {i > 0 && (
-              <span aria-hidden className="text-muted opacity-50">
+              <span aria-hidden className="text-muted opacity-60">
                 ·
               </span>
             )}
@@ -27,7 +27,7 @@ export default function LanguageSwitcher() {
               className={`tap -my-2 py-2 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                 active
                   ? "text-ink"
-                  : "text-muted opacity-60 hover:opacity-100 group-hover/lang:opacity-90 group-focus-within/lang:opacity-90"
+                  : "text-muted opacity-85 hover:opacity-100 group-hover/lang:opacity-100 group-focus-within/lang:opacity-100"
               }`}
             >
               {l.label}

@@ -60,7 +60,7 @@ function ReceiptCard({
             />
           )}
         </div>
-        <div className="font-mono text-[10px] text-muted mb-3 truncate">
+        <div className="font-mono text-[11px] text-muted mb-3 truncate">
           {it.store}
         </div>
 
@@ -70,7 +70,7 @@ function ReceiptCard({
         <div className="receipt-product font-display font-extrabold text-xl leading-tight mb-1">
           {it.product}
         </div>
-        <div className="font-mono text-[10px] text-muted mb-3">
+        <div className="font-mono text-[11px] text-muted mb-3">
           {it.brand} · {fmt.category(it.category)}
         </div>
 
@@ -92,7 +92,7 @@ function ReceiptCard({
         <div className="receipt-dash mb-3" />
 
         {/* Key data rows */}
-        <div className="font-mono text-[10px] space-y-1.5 mb-3">
+        <div className="font-mono text-[11px] space-y-1.5 mb-3">
           <div className="flex justify-between gap-3">
             <span className="text-muted uppercase">{t("receipt.purchased")}</span>
             <span className="shrink-0">{fmt.date(new Date(it.purchaseDate))}</span>
@@ -114,7 +114,7 @@ function ReceiptCard({
         {risk && <RiskFlag risk={risk} />}
 
         <div className="mt-auto">
-          <div className="font-mono text-[9px] text-muted truncate mb-1.5">
+          <div className="font-mono text-[10px] text-muted truncate mb-1.5">
             SN/{it.serial}
           </div>
 

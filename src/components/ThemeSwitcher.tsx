@@ -30,7 +30,7 @@ export default function ThemeSwitcher() {
   }, [theme])
 
   const themeClass =
-    theme === "auto" ? "text-muted opacity-60 hover:opacity-100" : "text-ink"
+    theme === "auto" ? "text-muted opacity-85 hover:opacity-100" : "text-ink"
 
   return (
     <button
@@ -38,7 +38,7 @@ export default function ThemeSwitcher() {
       onClick={cycle}
       title={`${t("theme.label")}: ${t(`theme.${theme}`)}`}
       aria-label={`${t("theme.label")}: ${t(`theme.${theme}`)}`}
-      className={`tap -my-2 py-2 font-mono text-[8px] uppercase tracking-[0.18em] transition-colors sm:text-[10px] sm:tracking-[0.16em] ${themeClass}`}
+      className={`tap -my-2 py-2 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors sm:text-[11px] sm:tracking-[0.16em] ${themeClass}`}
     >
       {t(`theme.${theme}`)}
     </button>
