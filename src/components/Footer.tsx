@@ -13,7 +13,7 @@ export default function Footer({
   return (
     <footer className="mx-auto max-w-6xl px-4 py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted sm:px-6 sm:py-8 sm:text-[11px] sm:tracking-[0.18em]">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:flex sm:gap-4">
-        <span className="whitespace-nowrap" lang="en">Warranty Keeper</span>
+        <span className="whitespace-nowrap" lang="en">Receipto</span>
         <div className="flex items-center justify-end gap-3 sm:contents">
           <span className="hidden opacity-60 sm:inline">·</span>
           <span className="opacity-85">{fmt.date(TODAY)}</span>
