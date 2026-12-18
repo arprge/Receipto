@@ -29,7 +29,7 @@ export default function Header({
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div className="min-w-0">
             <h1 className="font-display text-[19px] font-extrabold leading-none tracking-tight sm:text-[22px]">
-              WARRANTY KEEPER
+              RECEIPTO
             </h1>
             <nav className="mt-1.5 flex items-center gap-2 font-mono text-[10px] uppercase leading-none tracking-[0.18em] sm:text-[11px] sm:tracking-[0.18em]">
               {(["register", "archive"] as Page[]).map((p, i) => (
