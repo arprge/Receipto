@@ -6,7 +6,6 @@ export { buildStatContext } from "./context"
 export {
   priceCoverStat,
   computePriceStats,
-  quantile,
   type PriceStats,
 } from "./priceStats"
 export {

@@ -16,7 +16,9 @@ export default function MoneyStat({
   const [open, setOpen] = useState(false)
   const titleId = useId()
   const popRef = useFocusTrap<HTMLDivElement>(open, () => setOpen(false))
-  const highRisk = stats.clusterP >= 0.5
+  const hasMissing = stats.missingReceipts > 0
+  const hasSoon = stats.soon > 0
+  const ruleTone = hasMissing ? "bg-signal" : hasSoon ? "bg-warn" : "bg-ink"
 
   return (
     <div className="relative bg-receipt">
@@ -31,7 +33,7 @@ export default function MoneyStat({
             {t("stats.value")}
           </span>
           <span
-            className={`inline-block font-mono text-[9px] leading-none text-muted opacity-40 transition-all group-hover:opacity-90 ${
+            className={`inline-block font-mono text-[9px] leading-none text-muted opacity-60 transition-all group-hover:opacity-100 ${
               open ? "rotate-180" : "rotate-90"
             }`}
           >
@@ -64,92 +66,85 @@ export default function MoneyStat({
             {/* caret */}
             <div className="absolute -top-[5px] right-6 h-2.5 w-2.5 rotate-45 border-l border-t border-ink bg-paper" />
 
-            {/* header rule — crimson only when cash-gap risk is elevated */}
-            <div
-              className={`h-[3px] w-full ${highRisk ? "bg-signal" : "bg-ink"}`}
-            />
+            <div className={`h-[3px] w-full ${ruleTone}`} />
 
             <div className="px-4 pb-4 pt-3">
-              <div className="mb-3 flex items-baseline justify-between">
+              <div className="mb-3 flex items-baseline justify-between gap-2">
                 <span
                   id={titleId}
                   className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink"
                 >
                   {t("breakdown.title")}
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-muted">
-                  n={stats.n}
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted tabular-nums">
+                  {t("breakdown.items", { count: stats.n })}
                 </span>
               </div>
 
               <dl className="space-y-2 font-mono text-[11px]">
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted">{t("breakdown.median")}</dt>
-                  <dd className="font-bold tabular-nums text-ink">
-                    {fmt.money(stats.median)}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted">{t("breakdown.core")}</dt>
+                  <dt className="text-muted">{t("breakdown.activeCover")}</dt>
                   <dd className="shrink-0 tabular-nums text-ink">
-                    {fmt.money(stats.q1)} – {fmt.money(stats.q3)}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="pl-3 text-[10px] text-muted opacity-70">
-                    {t("breakdown.iqr")}
-                  </dt>
-                  <dd className="tabular-nums text-muted">
-                    {fmt.money(stats.iqr)}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-muted">{t("breakdown.outliers")}</dt>
-                  <dd className="tabular-nums text-ink">
-                    {stats.outliers.length === 0 ? (
-                      <span className="text-ok">{t("breakdown.none")}</span>
-                    ) : (
-                      <span className="text-signal">
-                        {t("breakdown.above", {
-                          count: stats.outliers.length,
-                          fence: fmt.money(stats.fence),
-                        })}
-                      </span>
-                    )}
+                    <span className="font-bold">{fmt.money(stats.activeValue)}</span>
+                    <span className="text-muted"> · {stats.activeCount}</span>
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-muted">{t("breakdown.soonValue")}</dt>
-                  <dd className="tabular-nums text-ink">
-                    {fmt.money(stats.soonValue)}
+                  <dd className="shrink-0 tabular-nums text-ink">
+                    <span className={hasSoon ? "font-bold text-warn" : "font-bold"}>
+                      {fmt.money(stats.soonValue)}
+                    </span>
+                    <span className="text-muted"> · {stats.soon}</span>
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="text-muted">{t("breakdown.average")}</dt>
+                  <dd className="shrink-0 tabular-nums text-ink">
+                    {fmt.money(stats.average)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="shrink-0 text-muted">{t("breakdown.topItem")}</dt>
+                  <dd className="min-w-0 truncate text-right tabular-nums text-ink">
+                    {stats.topItem
+                      ? `${stats.topItem.label} · ${fmt.money(stats.topItem.price)}`
+                      : t("breakdown.none")}
                   </dd>
                 </div>
               </dl>
 
               <div className="receipt-dash my-3" />
 
-              {/* Cash-gap risk — the urgency line */}
               <div className="flex items-start gap-2">
                 <span
                   className={`mt-[3px] h-2 w-2 shrink-0 ${
-                    highRisk ? "bg-signal" : "bg-ok"
+                    hasMissing ? "bg-signal" : hasSoon ? "bg-warn" : "bg-ok"
                   }`}
                   aria-hidden
                 />
                 <div className="min-w-0">
                   <div
                     className={`font-mono text-[11px] font-bold leading-snug ${
-                      highRisk ? "text-signal" : "text-ink"
+                      hasMissing ? "text-signal" : "text-ink"
                     }`}
                   >
-                    {t("breakdown.cashGap", { pct: Math.round(stats.p * 100) })}
+                    {hasMissing
+                      ? t("breakdown.missingTitle", { count: stats.missingReceipts })
+                      : hasSoon
+                        ? t("breakdown.soonShare", { pct: stats.soonPct })
+                        : t("breakdown.allReady")}
                   </div>
                   <div className="mt-0.5 font-mono text-[10px] leading-snug text-muted">
-                    {t("breakdown.cashGapDetail", {
-                      soon: stats.soon,
-                      n: stats.n,
-                      p: fmt.number(stats.clusterP, 2),
-                    })}
+                    {hasMissing
+                      ? t("breakdown.missingDetail", { value: fmt.money(stats.missingValue) })
+                      : hasSoon
+                        ? t("breakdown.soonDetail", {
+                            soon: stats.soon,
+                            n: stats.n,
+                            value: fmt.money(stats.soonValue),
+                          })
+                        : t("breakdown.allReadyDetail", { count: stats.n })}
                   </div>
                 </div>
               </div>
