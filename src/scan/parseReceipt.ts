@@ -144,12 +144,13 @@ export function parseReceipt(raw: Line[]): Guess {
   }
 
   // Product: the priciest line item between header and total.
+  const NOT_PRODUCT = /^(?:price|unit\s*price|amount|cost|subtotal|sub\s*-?\s*total|vat|tax|total|balance|paid|payment|change|discount|warranty|guarantee|serial|sku|model|receipt|invoice|date|time|tel|phone)\b/i
   const end = totalIdx >= 0 ? totalIdx : lines.length
-  const items = lines
-    .slice(head.length, end)
+  const body = lines.slice(head.length, end)
+  const items = body
     .filter((l) => !TOTAL.test(l.text) && !NOT_TOTAL.test(l.text) && /\p{L}{3,}/u.test(l.text))
     .map((l) => ({ l, v: Math.max(0, ...amounts(l.text)), name: cleanItem(l.text) }))
-    .filter((it) => it.v > 0 && (totalIdx >= 0 || it.v !== draft.price) && it.name.length >= 3)
+    .filter((it) => it.v > 0 && (totalIdx >= 0 || it.v !== draft.price) && it.name.length >= 3 && !NOT_PRODUCT.test(it.name))
     .sort((a, b) => b.v - a.v)
   if (items[0]) {
     draft.product = items[0].name
@@ -158,6 +159,17 @@ export function parseReceipt(raw: Line[]): Guess {
     if (draft.price !== undefined && items[0].v < draft.price) {
       draft.price = items[0].v
       conf.price = 0.7 * items[0].l.conf
+    }
+  } else {
+    // Multi-line item blocks (e.g. "1x Sony WH-1000XM5 Headphones" followed by "Price: £299.00").
+    const named = body
+      .filter((l) => !TOTAL.test(l.text) && !NOT_TOTAL.test(l.text) && !findDate(l.text))
+      .map((l) => ({ l, name: cleanItem(l.text), hasQty: /^\s*\d+\s*[x@*]/i.test(l.text) }))
+      .filter((it) => it.name.length >= 3 && !NOT_PRODUCT.test(it.name) && /\p{L}{3,}/u.test(it.name))
+      .sort((a, b) => Number(b.hasQty) - Number(a.hasQty) || b.l.size - a.l.size)
+    if (named[0]) {
+      draft.product = named[0].name
+      conf.product = 0.65 * named[0].l.conf
     }
   }
 
@@ -183,11 +195,21 @@ export function parseReceipt(raw: Line[]): Guess {
   }
 
   const product = draft.product ?? ""
-  const brandRx = (b: string) => new RegExp(`(^|[^\\p{L}])${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`, "iu")
-  const brand = BRANDS.find((b) => brandRx(b).test(product)) ?? BRANDS.find((b) => brandRx(b).test(all))
+  const esc = (b: string) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const brandRx = (b: string) => new RegExp(`(^|[^\\p{L}])${esc(b)}([^\\p{L}]|$)`, "iu")
+  // Fallback for OCR runs that drop spaces (e.g. "1xSonyWH-1000XM5Headphones").
+  const gluedRx = (b: string) =>
+    b.length >= 5
+      ? new RegExp(esc(b), "iu")
+      : new RegExp(`(?:^|[^a-z]|\\d[xX])${esc(b)}(?=[A-Z0-9-]|[^\\p{L}]|$)`, "u")
+  const brand =
+    BRANDS.find((b) => brandRx(b).test(product)) ??
+    BRANDS.find((b) => brandRx(b).test(all)) ??
+    BRANDS.find((b) => gluedRx(b).test(product)) ??
+    BRANDS.find((b) => gluedRx(b).test(all))
   if (brand) {
     draft.brand = brand
-    conf.brand = brandRx(brand).test(product) ? 0.85 : 0.5
+    conf.brand = brandRx(brand).test(product) || gluedRx(brand).test(product) ? 0.85 : 0.5
   }
 
   const hay = `${product} ${brand ?? ""}`
