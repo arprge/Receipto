@@ -23,7 +23,7 @@ const MODELS = [
     url: `${HF}/PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.onnx`,
     bytes: 4_462_639,
     sha256: "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6",
-    packed: { bytes: 664_017, sha256: "e0d206cd3a8d2dc3511cd84118f2bd8e5fb1a3ea6bfcf98e53c19a7fdb784f77" },
+    packed: { bytes: 664_105, sha256: "715ea0a27936fcac9361147986e1932090668f66f59249e04b530cecb08668de" },
   },
 ]
 

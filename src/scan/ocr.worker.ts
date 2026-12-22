@@ -24,15 +24,15 @@ const MODELS = {
   },
   rec: {
     urls: [recLocal, `${HF}/PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.onnx`],
-    bytes: 664_017,
+    bytes: 664_105,
   },
 }
-const CACHE = "wk-ocr-v3"
+const CACHE = "wk-ocr-v4"
 const SRC_MAX = 2400
 
-// Drop older model caches (PP-OCRv5 and float32 v6) from returning visitors.
 void self.caches?.delete("wk-ocr-v1").catch(() => {})
 void self.caches?.delete("wk-ocr-v2").catch(() => {})
+void self.caches?.delete("wk-ocr-v3").catch(() => {})
 
 const post = (m: FromWorker) => self.postMessage(m)
 

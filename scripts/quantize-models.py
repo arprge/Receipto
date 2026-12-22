@@ -15,13 +15,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_DIR = os.path.join(ROOT, "src", "scan", "models")
 MODELS = ["ppocrv6-tiny-det.onnx", "ppocrv6-tiny-rec.onnx"]
 DEQUANT_SUFFIX = "_deq8"
-# 0 is the CTC blank; classes 1..616 are the entries in `src/scan/dict.ts`.
-# Keep this in sync with that file if the charset is ever extended.
-KEEP_CLASSES = 617
+# 0 = CTC blank, 1..616 = src/scan/dict.ts[0..615], 617 = ASCII space (from class 6905).
+KEEP_CLASSES = 618
 
 
 def prune_classifier(model: onnx.ModelProto) -> int:
-    """Slice the final classifier down to KEEP_CLASSES, if it is larger."""
+    """Slice the final classifier down to KEEP_CLASSES while keeping the trailing space class."""
     produced_by = {out: node for node in model.graph.node for out in node.output}
     initializers = {init.name: init for init in model.graph.initializer}
 
@@ -56,16 +55,15 @@ def prune_classifier(model: onnx.ModelProto) -> int:
         if classes <= KEEP_CLASSES:
             continue
 
-        trimmed = np.ascontiguousarray(weight_array[..., :KEEP_CLASSES])
+        keep_idx = np.append(np.arange(KEEP_CLASSES - 1), classes - 1)
+        trimmed = np.ascontiguousarray(weight_array[..., keep_idx])
         weight.CopyFrom(numpy_helper.from_array(trimmed, weight_name))
         if bias is not None:
-            bias_array = numpy_helper.to_array(initializers[bias])[..., :KEEP_CLASSES]
+            bias_array = numpy_helper.to_array(initializers[bias])[..., keep_idx]
             initializers[bias].CopyFrom(
                 numpy_helper.from_array(np.ascontiguousarray(bias_array), bias)
             )
 
-        # The declared output shape still says 6906; shape inference would
-        # otherwise reject the trimmed graph.
         dims = graph_output.type.tensor_type.shape.dim
         if len(dims) and dims[-1].dim_value == classes:
             dims[-1].dim_value = KEEP_CLASSES
