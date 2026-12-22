@@ -39,14 +39,15 @@ const DET_THRESH = 0.2
 const BOX_THRESH = 0.45
 const UNCLIP_RATIO = 1.4
 const REC_H = 48
-const REC_MIN_W = 160
+const REC_MIN_W = 64
 const REC_MAX_W = 2400
 const REC_BATCH = 16
+const REC_WIDTH_RATIO = 1.25
 const MIN_CONF = 0.5
 
-/** Detector input size: ~1.1 MP budget so tall receipts keep readable glyphs. */
+/** Detector input size: ~550k px budget (rec still reads sharp source crops). */
 export function detSize(w: number, h: number): [number, number] {
-  const s = Math.min(Math.sqrt(1_100_000 / (w * h)), 1600 / Math.max(w, h), 2)
+  const s = Math.min(Math.sqrt(550_000 / (w * h)), 1120 / Math.max(w, h), 2)
   const snap = (n: number) => Math.max(32, Math.round((n * s) / 32) * 32)
   return [snap(w), snap(h)]
 }
@@ -151,16 +152,17 @@ function findRects(prob: Float32Array, W: number, H: number, sx: number, sy: num
       pix[np++] = j
       sum += prob[j]
       const x = j % W
-      const y = (j - x) / W
+      const y = (j / W) | 0
       if (y < y0) y0 = y
       if (y > y1) y1 = y
-      for (let dy = -1; dy <= 1; dy++) {
-        const yy = y + dy
-        if (yy < 0 || yy >= H) continue
-        for (let dx = -1; dx <= 1; dx++) {
-          const xx = x + dx
-          if (xx < 0 || xx >= W) continue
-          const k = yy * W + xx
+      const dy0 = y > 0 ? -1 : 0
+      const dy1 = y + 1 < H ? 1 : 0
+      const dx0 = x > 0 ? -1 : 0
+      const dx1 = x + 1 < W ? 1 : 0
+      for (let dy = dy0; dy <= dy1; dy++) {
+        const row = (y + dy) * W
+        for (let dx = dx0; dx <= dx1; dx++) {
+          const k = row + x + dx
           if (bin[k] === 1) {
             bin[k] = 2
             stack[sp++] = k
@@ -174,8 +176,9 @@ function findRects(prob: Float32Array, W: number, H: number, sx: number, sy: num
     rowMin.fill(W, y0, y1 + 1)
     rowMax.fill(-1, y0, y1 + 1)
     for (let k = 0; k < np; k++) {
-      const x = pix[k] % W
-      const y = (pix[k] - x) / W
+      const j = pix[k]
+      const x = j % W
+      const y = (j / W) | 0
       if (x < rowMin[y]) rowMin[y] = x
       if (x > rowMax[y]) rowMax[y] = x
     }
@@ -244,41 +247,55 @@ const recWidth = (g: Region) =>
 /** Bilinear crop of each region into one padded BGR batch, values in [-1, 1]. */
 function recTensor(src: Raster, regions: Region[], bw: number): Float32Array {
   const { data, width: W, height: H } = src
+  const maxX = W - 1
+  const maxY = H - 1
   const plane = REC_H * bw
+  const plane2 = plane * 2
   const out = new Float32Array(regions.length * 3 * plane)
-  regions.forEach((g, bi) => {
+  const inv127 = 1 / 127.5
+  for (let bi = 0; bi < regions.length; bi++) {
+    const g = regions[bi]
     const ow = recWidth(g)
     const base = bi * 3 * plane
     const kx = g.w / ow
     const ky = g.h / REC_H
-    for (let oy = 0; oy < REC_H; oy++) {
-      const fy = (oy + 0.5) * ky
-      for (let ox = 0; ox < ow; ox++) {
-        const fx = (ox + 0.5) * kx
-        let x = g.tl.x + g.u.x * fx + g.v.x * fy - 0.5
-        let y = g.tl.y + g.u.y * fx + g.v.y * fy - 0.5
-        x = x < 0 ? 0 : x > W - 1 ? W - 1 : x
-        y = y < 0 ? 0 : y > H - 1 ? H - 1 : y
+    const dux = g.u.x * kx
+    const duy = g.u.y * kx
+    const dvx = g.v.x * ky
+    const dvy = g.v.y * ky
+    let rowX = g.tl.x + g.u.x * (0.5 * kx) + g.v.x * (0.5 * ky) - 0.5
+    let rowY = g.tl.y + g.u.y * (0.5 * kx) + g.v.y * (0.5 * ky) - 0.5
+    for (let oy = 0; oy < REC_H; oy++, rowX += dvx, rowY += dvy) {
+      let rx = rowX
+      let ry = rowY
+      let o = base + oy * bw
+      for (let ox = 0; ox < ow; ox++, rx += dux, ry += duy, o++) {
+        const x = rx < 0 ? 0 : rx > maxX ? maxX : rx
+        const y = ry < 0 ? 0 : ry > maxY ? maxY : ry
         const x0 = x | 0
         const y0 = y | 0
-        const x1 = x0 + 1 < W ? x0 + 1 : x0
-        const y1 = y0 + 1 < H ? y0 + 1 : y0
+        const x1 = x0 < maxX ? x0 + 1 : x0
+        const y1 = y0 < maxY ? y0 + 1 : y0
         const tx = x - x0
         const ty = y - y0
-        const p00 = (y0 * W + x0) * 4
-        const p10 = (y0 * W + x1) * 4
-        const p01 = (y1 * W + x0) * 4
-        const p11 = (y1 * W + x1) * 4
-        const o = base + oy * bw + ox
-        for (let ch = 0; ch < 3; ch++) {
-          const s = 2 - ch // RGBA → BGR plane order
-          const top = data[p00 + s] + (data[p10 + s] - data[p00 + s]) * tx
-          const bot = data[p01 + s] + (data[p11 + s] - data[p01 + s]) * tx
-          out[o + ch * plane] = (top + (bot - top) * ty) / 127.5 - 1
-        }
+        const r0 = y0 * W
+        const r1 = y1 * W
+        const p00 = (r0 + x0) * 4
+        const p10 = (r0 + x1) * 4
+        const p01 = (r1 + x0) * 4
+        const p11 = (r1 + x1) * 4
+        const bt = data[p00 + 2] + (data[p10 + 2] - data[p00 + 2]) * tx
+        const bb = data[p01 + 2] + (data[p11 + 2] - data[p01 + 2]) * tx
+        out[o] = (bt + (bb - bt) * ty) * inv127 - 1
+        const gt = data[p00 + 1] + (data[p10 + 1] - data[p00 + 1]) * tx
+        const gb = data[p01 + 1] + (data[p11 + 1] - data[p01 + 1]) * tx
+        out[o + plane] = (gt + (gb - gt) * ty) * inv127 - 1
+        const rt = data[p00] + (data[p10] - data[p00]) * tx
+        const rb = data[p01] + (data[p11] - data[p01]) * tx
+        out[o + plane2] = (rt + (rb - rt) * ty) * inv127 - 1
       }
     }
-  })
+  }
   return out
 }
 
@@ -286,13 +303,12 @@ type Read = { text: string; conf: number }
 
 async function readRegions(src: Raster, regions: Region[], infer: Infer, dict: string[]): Promise<Read[]> {
   const reads: Read[] = new Array(regions.length)
-  const order = regions.map((g, i) => i).sort((i, j) => recWidth(regions[i]) - recWidth(regions[j]))
-  // Batch similar widths together so one long line doesn't pad the rest.
+  const order = regions.map((_, i) => i).sort((i, j) => recWidth(regions[i]) - recWidth(regions[j]))
   const batches: number[][] = []
   for (const i of order) {
     const cur = batches[batches.length - 1]
     const w = recWidth(regions[i])
-    if (cur && cur.length < REC_BATCH && w <= Math.max(REC_MIN_W, recWidth(regions[cur[0]]) * 1.5)) cur.push(i)
+    if (cur && cur.length < REC_BATCH && w <= Math.max(REC_MIN_W, recWidth(regions[cur[0]]) * REC_WIDTH_RATIO)) cur.push(i)
     else batches.push([i])
   }
   for (const idx of batches) {
@@ -318,12 +334,13 @@ async function readRegions(src: Raster, regions: Region[], infer: Infer, dict: s
             best = c
           }
         }
-        // Classes outside the vendored Latin prefix are multilingual tail
-        // entries; drop them rather than injecting a space into the line.
-        if (best !== 0 && best !== prev && best <= dict.length) {
-          text += dict[best - 1]
-          sum += bp
-          count++
+        if (best !== 0 && best !== prev) {
+          const ch = best <= dict.length ? dict[best - 1] : best === C - 1 && C > 6000 ? " " : ""
+          if (ch) {
+            text += ch
+            sum += bp
+            count++
+          }
         }
         prev = best
       }
