@@ -1,28 +1,6 @@
 #!/usr/bin/env python3
-"""Shrink the OCR models without changing what they compute.
-
-Two steps, both reversible:
-
-1. `ppocrv6-tiny-rec.onnx` ends in a 6906-class classifier, but `dict.ts` only
-   decodes the first 616 Latin/symbol classes; the multilingual tail is skipped
-   at runtime anyway. Slicing that last MatMul to 617 outputs (blank + 616)
-   halves the model. Argmax over the remaining classes is mathematically
-   unchanged — softmax renormalises but keeps the same ordering.
-2. Every Conv/MatMul weight is rewritten as per-output-channel int8 plus a
-   DequantizeLinear node. The file on disk is another ~4x smaller while the
-   runtime still multiplies float activations by float weights (ONNX Runtime
-   keeps the weights quantised and dequantises them per run).
-
-Together: 6.24 MB -> 1.19 MB. Inference is slightly *faster* than fp32 (the
-smaller classifier more than pays for the dequantisation), and decoded text on
-synthetic receipts is identical. Full int8 QDQ (activations too) was rejected:
-it is ~40% slower on onnxruntime-web's WASM backend.
-
-Usage:
-    python3 scripts/quantize-models.py            # prune + quantise in place
-    python3 scripts/quantize-models.py --check    # verify only, do not write
-
-Requires: pip install onnx==1.23.2 numpy==2.5.4
+"""Prune rec classifier (6906 -> 617) and apply per-channel int8 weight-only quantization.
+Usage: python3 scripts/quantize-models.py [--check]
 """
 
 import argparse

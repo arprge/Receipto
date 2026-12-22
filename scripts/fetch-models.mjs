@@ -1,20 +1,5 @@
-// Fetches and packs the PP-OCRv6 tiny models used by the receipt scanner.
-//
-// The `.onnx` files are intentionally NOT committed (see .gitignore and
-// CLAUDE.md §4). Run this once after cloning:
-//
-//   npm run fetch-models            # download, then prune + int8-pack if possible
-//   npm run fetch-models -- --pack  # fail if the Python packer is unavailable
-//   npm run fetch-models -- --check # verify only (exit 1 if a model is absent)
-//
-// Packing (`scripts/quantize-models.py`) drops the 6 289 unused classifier
-// classes and stores Conv/MatMul weights as int8: 6.24 MB -> 1.18 MB, same
-// decoded text and slightly faster inference. Without Python + onnx the
-// float32 models still work, they are just larger; use --pack in CI.
-//
-// Sources are the PaddlePaddle HuggingFace repos that `src/scan/ocr.worker.ts`
-// also falls back to at runtime. Revisions are pinned so the checksums stay
-// reproducible.
+// Downloads, verifies, and optionally packs the PP-OCRv6 tiny models.
+// Flags: --pack (require Python packer), --check (verify only).
 
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
